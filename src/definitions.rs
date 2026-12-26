@@ -1,4 +1,6 @@
 pub mod consent;
+#[cfg(test)]
+mod tests;
 
 use serde::{Deserialize};
 
