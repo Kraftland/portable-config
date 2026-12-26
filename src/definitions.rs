@@ -1,7 +1,6 @@
 pub mod consent;
 
-use serde::{Deserialize, Deserializer};
-use serde::de::Error;
+use serde::{Deserialize};
 
 fn default_false()		-> bool {false}
 
@@ -84,7 +83,6 @@ pub struct SysMgmt {
 	pub conduct_inhibit:	bool,
 
 	#[serde(alias = "deviceAllow")]
-	#[serde(deserialize_with = "deserialise_device_allow")]
 	pub device_allow:	Vec<DeviceAllow>,
 }
 
@@ -98,50 +96,16 @@ impl Default for SysMgmt {
 	}
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Deserialize, PartialEq, Eq)]
 pub enum DeviceAllow {
+	#[serde(rename = "dgpu")]
 	DiscreteGPU,
+	#[serde(rename = "input")]
 	Input,
+	#[serde(rename = "camera")]
 	Camera,
+	#[serde(rename = "kvm")]
 	Kvm,
-}
-
-fn deserialise_device_allow <'de, D> (deserialiser: D) -> Result<Vec<DeviceAllow>, D::Error>
-	where
-		D: Deserializer<'de>,
-{
-	let mut ret = vec![];
-	let raw_allow = Vec::<String>::deserialize(deserialiser)?;
-	for arg in raw_allow.iter() {
-		match arg.as_str() {
-			"dgpu"	=>	{
-				ret.push(
-					DeviceAllow::DiscreteGPU,
-				);
-			}
-			"input"	=>	{
-				ret.push(
-					DeviceAllow::Input,
-				);
-			}
-			"camera"=>	{
-				ret.push(
-					DeviceAllow::Camera
-				);
-			}
-			"kvm"	=>	{
-				ret.push(
-					DeviceAllow::Kvm,
-				);
-			}
-			_	=>	{
-				return Err(D::Error::custom(
-					"Invalid device_allow argument"
-				));
-			}
-		}
-	};
-	Ok(ret)
 }
 
 #[derive(Debug, Deserialize)]
